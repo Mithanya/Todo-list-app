@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>CorpoFlow · Software Task Hub</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Corporate palette: deep slate + teal — enhanced contrast */
+    :root {
+      --bg-app: #0A0E14;
+      --bg-card: #11161D;
+      --bg-surface: #1A212A;
+      --border: #2D3742;
+      --accent: #2D9C7C;
+      --accent-hover: #3FB18F;
+      --accent-soft: #1F3A32;
+      --text-primary: #FFFFFF;
+      --text-secondary: #C8D0DD;
+      --text-muted: #A0ABB9;
+      --shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      --transition: all 0.2s ease;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg-app);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--border);
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 10px;
+    }
+
+    .corpo-container {
+      max-width: 1400px;
+      width: 100%;
+      background: var(--bg-card);
+      border-radius: 1.75rem;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    /* header */
+    .corpo-header {
+      padding: 1.2rem 1.5rem;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    .title-section h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fff, var(--accent));
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+    .title-section p {
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      margin-top: 0.2rem;
+      font-weight: 500;
+    }
+    .stats-group {
+      display: flex;
+      gap: 1.2rem;
+      background: var(--bg-surface);
+      padding: 0.4rem 1.2rem;
+      border-radius: 2rem;
+    }
+    .stat-item {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .stat-number {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin-right: 0.2rem;
+    }
+
+    /* main grid */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 0;
+    }
+
+    /* sidebar */
+    .sidebar {
+      background: var(--bg-surface);
+      padding: 1.2rem;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+    }
+    .section-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 0.8rem;
+    }
+    .add-task-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+    .input-field {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      outline: none;
+      transition: var(--transition);
+      width: 100%;
+    }
+    .input-field::placeholder {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(45, 156, 124, 0.3);
+    }
+    .ai-hint {
+      font-size: 0.65rem;
+      color: var(--accent);
+      margin-top: 0.2rem;
+      font-weight: 500;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border: none;
+      padding: 0.75rem;
+      border-radius: 0.75rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      cursor: pointer;
+      transition: var(--transition);
+      font-size: 0.85rem;
+      width: 100%;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 0.6rem;
+      border-radius: 0.75rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.8rem;
+    }
+    .filter-chip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 0.4rem 1rem;
+      border-radius: 2rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+    .sort-select {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      padding: 0.65rem;
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      font-weight: 500;
+      width: 100%;
+    }
+
+    /* right panel */
+    .right-panel {
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+    .tasks-container {
+      overflow-y: auto;
+      max-height: 55vh;
+    }
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      list-style: none;
+    }
+    .task-card {
+      background: var(--bg-surface);
+      border-radius: 1rem;
+      padding: 1rem;
+      transition: var(--transition);
+      cursor: grab;
+      border: 1px solid var(--border);
+    }
+    .task-card:active { cursor: grabbing; }
+    .task-card.dragging { opacity: 0.4; }
+    .task-card:hover {
+      border-color: var(--accent);
+      transform: translateX(4px);
+    }
+    .task-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      margin-bottom: 0.5rem;
+    }
+    .task-check {
+      appearance: none;
+      width: 1.2rem;
+      height: 1.2rem;
+      border: 2px solid var(--text-secondary);
+      border-radius: 0.3rem;
+      background: transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .task-check:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .task-check:checked::after {
+      content: "✓";
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #0A0E14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .task-title {
+      flex: 1;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+    .task-title.completed {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+      margin-left: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .priority-badge {
+      padding: 0.2rem 0.7rem;
+      border-radius: 1rem;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+    .priority-high { background: #5A2A1A; color: #FFC4B0; }
+    .priority-medium { background: #5A4A1A; color: #FFEBB0; }
+    .priority-low { background: #1A4A2A; color: #C8F0D8; }
+    .due-date {
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 500;
+    }
+    .task-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-left: 2rem;
+    }
+    .task-btn {
+      background: transparent;
+      border: none;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.7rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+    .task-btn.edit:hover { background: var(--accent-soft); color: var(--accent); }
+    .task-btn.delete:hover { background: #5A2A1A; color: #FFC4B0; }
+
+    /* AI insights panel */
+    .ai-panel {
+      background: var(--bg-surface);
+      border-radius: 1rem;
+      padding: 1rem;
+      border: 1px solid var(--border);
+    }
+    .ai-header h3 {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.02em;
+    }
+    .ai-content {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+    .ai-suggestion {
+      background: var(--bg-card);
+      border-left: 3px solid var(--accent);
+      padding: 0.6rem 0.8rem;
+      border-radius: 0.5rem;
+      margin-top: 0.6rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .empty-message {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border-radius: 1rem;
+      line-height: 1.6;
+      font-weight: 500;
+    }
+    .inline-input {
+      flex: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      border-radius: 0.5rem;
+      padding: 0.4rem 0.7rem;
+      color: var(--text-primary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      font-family: inherit;
+    }
+    .undo-toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--bg-card);
+      border: 1px solid var(--accent);
+      border-radius: 2rem;
+      padding: 0.6rem 1.2rem;
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+    }
+    .undo-toast span { color: var(--text-primary); font-size: 0.8rem; font-weight: 500; }
+    .undo-link { color: var(--accent); cursor: pointer; font-weight: 700; }
+
+    /* responsive */
+    @media (max-width: 800px) {
+      body { padding: 0.8rem; }
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 1rem;
+      }
+      .right-panel {
+        padding: 1rem;
+      }
+      .corpo-header {
+        padding: 1rem;
+      }
+      .title-section h1 {
+        font-size: 1.4rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .task-meta {
+        margin-left: 1.5rem;
+      }
+      .task-actions {
+        margin-left: 1.5rem;
+      }
+      .filter-chip {
+        padding: 0.3rem 0.8rem;
+        font-size: 0.65rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="corpo-container">
+  <div class="corpo-header">
+    <div class="title-section">
+      <h1>CorpoFlow</h1>
+      <p>software engineering task hub</p>
+    </div>
+    <div class="stats-group">
+      <div class="stat-item"><span class="stat-number" id="totalStat">0</span> total</div>
+      <div class="stat-item"><span class="stat-number" id="activeStat">0</span> active</div>
+      <div class="stat-item"><span class="stat-number" id="completedStat">0</span> done</div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <aside class="sidebar">
+      <div class="add-task-group">
+        <div class="section-title">New task</div>
+        <input type="text" id="taskTitle" class="input-field" placeholder="e.g., Review pull request tomorrow high priority" autocomplete="off">
+        <div class="ai-hint" id="aiHint">Intelligent parsing: date & priority</div>
+        <select id="prioritySelect" class="input-field">
+          <option value="Medium">Medium priority</option>
+          <option value="High">High priority</option>
+          <option value="Low">Low priority</option>
+        </select>
+        <input type="date" id="dueDateInput" class="input-field">
+        <button id="addBtn" class="btn-primary">Create task</button>
+      </div>
+
+      <div>
+        <div class="section-title">Filters</div>
+        <div class="filter-group">
+          <button class="filter-chip active" data-status="all">All</button>
+          <button class="filter-chip" data-status="active">Active</button>
+          <button class="filter-chip" data-status="completed">Completed</button>
+        </div>
+        <div class="filter-group">
+          <button class="filter-chip active" data-priority="all">All priorities</button>
+          <button class="filter-chip" data-priority="High">High</button>
+          <button class="filter-chip" data-priority="Medium">Medium</button>
+          <button class="filter-chip" data-priority="Low">Low</button>
+        </div>
+        <div class="section-title">Sort by</div>
+        <select id="sortSelect" class="sort-select">
+          <option value="dateDesc">Newest first</option>
+          <option value="dateAsc">Oldest first</option>
+          <option value="priority">Priority (High to Low)</option>
+          <option value="dueDate">Due date (earliest)</option>
+        </select>
+      </div>
+      <button id="clearCompletedBtn" class="btn-secondary">Clear completed</button>
+    </aside>
+
+    <div class="right-panel">
+      <div class="tasks-container">
+        <ul class="task-list" id="taskList"></ul>
+      </div>
+      <div class="ai-panel">
+        <div class="ai-header"><h3>Insights</h3></div>
+        <div class="ai-content" id="aiContent">Analyzing workflow...</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="undoToast" class="undo-toast" style="display: none;">
+  <span>Task deleted</span>
+  <span id="undoAction" class="undo-link">Undo</span>
+</div>
+
+<script>
+  // ---------- STATE ----------
+  let tasks = [];
+  let currentStatus = "all";
+  let currentPriorityFilter = "all";
+  let currentSort = "dateDesc";
+  let editingId = null;
+  let deletedBackup = null;
+  let undoTimeout = null;
+  let draggedId = null;
+
+  // DOM elements
+  const taskListEl = document.getElementById("taskList");
+  const taskTitleInput = document.getElementById("taskTitle");
+  const prioritySelect = document.getElementById("prioritySelect");
+  const dueDateInput = document.getElementById("dueDateInput");
+  const addBtn = document.getElementById("addBtn");
+  const clearBtn = document.getElementById("clearCompletedBtn");
+  const statusBtns = document.querySelectorAll("[data-status]");
+  const priorityBtns = document.querySelectorAll("[data-priority]");
+  const sortSelect = document.getElementById("sortSelect");
+  const totalSpan = document.getElementById("totalStat");
+  const activeSpan = document.getElementById("activeStat");
+  const completedSpan = document.getElementById("completedStat");
+  const undoToast = document.getElementById("undoToast");
+  const undoAction = document.getElementById("undoAction");
+  const aiContent = document.getElementById("aiContent");
+  const aiHint = document.getElementById("aiHint");
+
+  function getTodayStr() {
+    const d = new Date();
+    d.setHours(0,0,0,0);
+    return d.toISOString().split('T')[0];
+  }
+
+  // ----- Natural language parser -----
+  function parseNaturalLanguage(text) {
+    const result = { priority: null, dueDate: null };
+    const lower = text.toLowerCase();
+    
+    if (lower.includes("high") || lower.includes("urgent") || lower.includes("critical")) result.priority = "High";
+    else if (lower.includes("low") || lower.includes("trivial")) result.priority = "Low";
+    else if (lower.includes("medium")) result.priority = "Medium";
+    
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    
+    const dueMatch = lower.match(/due\s+(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i);
+    if (dueMatch) {
+      const day = parseInt(dueMatch[1]);
+      const monthMap = {jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8, oct:9, nov:10, dec:11};
+      const month = monthMap[dueMatch[2].toLowerCase().substring(0,3)];
+      if (month !== undefined && day >= 1 && day <= 31) {
+        let d = new Date(today.getFullYear(), month, day);
+        if (d < today) d.setFullYear(today.getFullYear() + 1);
+        result.dueDate = d.toISOString().split('T')[0];
+      }
+    }
+    else if (lower.includes("tomorrow")) {
+      const d = new Date(today); d.setDate(today.getDate()+1);
+      result.dueDate = d.toISOString().split('T')[0];
+    } else if (lower.includes("next week")) {
+      const d = new Date(today); d.setDate(today.getDate()+7);
+      result.dueDate = d.toISOString().split('T')[0];
+    } else if (lower.includes("next monday")) {
+      const d = new Date(today);
+      d.setDate(today.getDate() + ((1 - today.getDay() + 7) % 7 || 7));
+      result.dueDate = d.toISOString().split('T')[0];
+    } else {
+      const months = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+      const regex = /(\d{1,2})\s*(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i;
+      const match = text.match(regex);
+      if (match) {
+        const day = parseInt(match[1]);
+        const month = months.findIndex(m => m === match[2].toLowerCase().substring(0,3));
+        if (month >= 0 && day >= 1 && day <= 31) {
+          let d = new Date(today.getFullYear(), month, day);
+          if (d < today) d.setFullYear(today.getFullYear()+1);
+          result.dueDate = d.toISOString().split('T')[0];
+        }
+      }
+    }
+    return result;
+  }
+
+  function updateAIInsights() {
+    const pending = tasks.filter(t => !t.completed);
+    const high = pending.filter(t => t.priority === "High");
+    const overdue = pending.filter(t => t.dueDate && new Date(t.dueDate) < new Date());
+    if (pending.length === 0) {
+      aiContent.innerHTML = `<div>All caught up. Great focus.</div><div class="ai-suggestion">Ready for your next priority.</div>`;
+    } else {
+      let insight = `${pending.length} active task${pending.length !== 1 ? 's' : ''}. `;
+      if (high.length) insight += `${high.length} high priority. `;
+      if (overdue.length) insight += `${overdue.length} overdue. `;
+      let suggestion = "";
+      if (high.length) suggestion = `Focus on "${high[0].title}" — high impact.`;
+      else if (overdue.length) suggestion = `Reschedule or complete "${overdue[0].title}".`;
+      else suggestion = `Next: "${pending[0].title}" is ready.`;
+      aiContent.innerHTML = `<div>${insight}</div><div class="ai-suggestion">${suggestion}</div>`;
+    }
+  }
+
+  function persist() {
+    localStorage.setItem("corpoflow_tasks", JSON.stringify(tasks));
+  }
+
+  function loadTasks() {
+    const stored = localStorage.getItem("corpoflow_tasks");
+    if (stored) {
+      try {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length) {
+          tasks = parsed.filter(t => t && typeof t.id === 'number').map(t => ({
+            id: t.id,
+            title: t.title,
+            priority: t.priority || "Medium",
+            dueDate: t.dueDate || "",
+            completed: t.completed === true,
+            createdAt: t.createdAt || t.id
+          }));
+          if (tasks.length) { updateAIInsights(); return; }
+        }
+      } catch(e) {}
+    }
+    const now = Date.now();
+    tasks = [
+      { id: now+1, title: "Finalize Q3 financial report", priority: "High", dueDate: "2026-05-20", completed: false, createdAt: now+1 },
+      { id: now+2, title: "Board meeting preparation", priority: "High", dueDate: "2026-05-19", completed: false, createdAt: now+2 },
+      { id: now+3, title: "Update compliance documentation", priority: "Medium", dueDate: "2026-05-25", completed: true, createdAt: now+3 },
+      { id: now+4, title: "Code review for auth module", priority: "Medium", dueDate: "", completed: false, createdAt: now+4 },
+      { id: now+5, title: "Vendor security audit", priority: "Low", dueDate: "2026-06-01", completed: false, createdAt: now+5 }
+    ];
+    persist();
+    updateAIInsights();
+  }
+
+  function updateStats() {
+    const total = tasks.length;
+    const completed = tasks.filter(t => t.completed).length;
+    const active = total - completed;
+    totalSpan.innerText = total;
+    activeSpan.innerText = active;
+    completedSpan.innerText = completed;
+    updateAIInsights();
+  }
+
+  function getFilteredSorted() {
+    let filtered = tasks.filter(t => {
+      if (currentStatus === "active") return !t.completed;
+      if (currentStatus === "completed") return t.completed;
+      return true;
+    });
+    if (currentPriorityFilter !== "all") filtered = filtered.filter(t => t.priority === currentPriorityFilter);
+    const sorted = [...filtered];
+    switch(currentSort) {
+      case "dateDesc": sorted.sort((a,b) => b.createdAt - a.createdAt); break;
+      case "dateAsc": sorted.sort((a,b) => a.createdAt - b.createdAt); break;
+      case "priority": { const order = { High:0, Medium:1, Low:2 }; sorted.sort((a,b) => order[a.priority] - order[b.priority]); break; }
+      case "dueDate": sorted.sort((a,b) => {
+        if (!a.dueDate && !b.dueDate) return 0;
+        if (!a.dueDate) return 1;
+        if (!b.dueDate) return -1;
+        return new Date(a.dueDate) - new Date(b.dueDate);
+      }); break;
+    }
+    return sorted;
+  }
+
+  function escapeHtml(s) { if (!s) return ''; return s.replace(/[&<>]/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;' }[m])); }
+
+  function attachDrag() {
+    document.querySelectorAll('.task-card').forEach(card => {
+      card.setAttribute('draggable', 'true');
+      card.ondragstart = e => {
+        draggedId = parseInt(card.dataset.id);
+        e.dataTransfer.setData('text/plain', draggedId);
+        card.classList.add('dragging');
+      };
+      card.ondragend = () => { document.querySelectorAll('.task-card').forEach(c => c.classList.remove('dragging')); draggedId = null; };
+      card.ondragover = e => e.preventDefault();
+      card.ondrop = e => {
+        e.preventDefault();
+        const targetId = parseInt(card.dataset.id);
+        if (draggedId === targetId) return;
+        const draggedIdx = tasks.findIndex(t => t.id === draggedId);
+        const targetIdx = tasks.findIndex(t => t.id === targetId);
+        if (draggedIdx === -1 || targetIdx === -1) return;
+        const [moved] = tasks.splice(draggedIdx, 1);
+        tasks.splice(targetIdx, 0, moved);
+        persist();
+        renderTasks();
+      };
+    });
+  }
+
+  function saveEdit(id, newTitle) {
+    if (!newTitle || newTitle.trim() === "") { cancelEdit(); return; }
+    const task = tasks.find(t => t.id === id);
+    if (task) task.title = newTitle.trim();
+    persist();
+    editingId = null;
+    renderTasks();
+  }
+  function cancelEdit() { editingId = null; renderTasks(); }
+
+  function renderTasks() {
+    const visible = getFilteredSorted();
+    if (visible.length === 0) {
+      taskListEl.innerHTML = `<div class="empty-message">No tasks · create one using the form on the left.<br>Try "Finish report tomorrow high priority"</div>`;
+      updateStats();
+      return;
+    }
+    let html = '';
+    for (const task of visible) {
+      const isEditing = (editingId === task.id);
+      const completedClass = task.completed ? "completed" : "";
+      const checkedAttr = task.completed ? "checked" : "";
+      const priorityClass = task.priority === "High" ? "priority-high" : (task.priority === "Medium" ? "priority-medium" : "priority-low");
+      if (isEditing) {
+        html += `<li class="task-card" data-id="${task.id}" draggable="false">
+          <div style="display:flex; gap:0.5rem; align-items:center;">
+            <input type="text" class="inline-input" id="edit-${task.id}" value="${escapeHtml(task.title)}">
+            <button class="task-btn save-edit" data-id="${task.id}">Save</button>
+            <button class="task-btn cancel-edit" data-id="${task.id}">Cancel</button>
+          </div>
+        </li>`;
+      } else {
+        html += `<li class="task-card" data-id="${task.id}">
+          <div class="task-header">
+            <input type="checkbox" class="task-check" data-id="${task.id}" ${checkedAttr}>
+            <span class="task-title ${completedClass}" data-id="${task.id}">${escapeHtml(task.title)}</span>
+          </div>
+          <div class="task-meta">
+            <span class="priority-badge ${priorityClass}">${task.priority}</span>
+            ${task.dueDate ? `<span class="due-date">Due: ${task.dueDate}</span>` : ''}
+          </div>
+          <div class="task-actions">
+            <button class="task-btn edit" data-id="${task.id}">Edit</button>
+            <button class="task-btn delete" data-id="${task.id}">Delete</button>
+          </div>
+        </li>`;
+      }
+    }
+    taskListEl.innerHTML = html;
+    updateStats();
+    if (editingId === null) attachDrag();
+    else {
+      const inp = document.getElementById(`edit-${editingId}`);
+      if (inp) {
+        inp.focus();
+        inp.onkeypress = e => { if (e.key === 'Enter') saveEdit(editingId, inp.value); };
+        document.querySelector(`.save-edit[data-id="${editingId}"]`).onclick = () => saveEdit(editingId, inp.value);
+        document.querySelector(`.cancel-edit[data-id="${editingId}"]`).onclick = cancelEdit;
+      }
+    }
+  }
+
+  function addTask() {
+    let raw = taskTitleInput.value.trim();
+    if (!raw) { taskTitleInput.style.borderColor = "#C25D3A"; setTimeout(() => taskTitleInput.style.borderColor = "", 500); return; }
+    const parsed = parseNaturalLanguage(raw);
+    let finalPriority = prioritySelect.value;
+    let finalDue = dueDateInput.value;
+    if (parsed.priority) finalPriority = parsed.priority;
+    if (parsed.dueDate) finalDue = parsed.dueDate;
+    if (finalDue && finalDue < getTodayStr()) {
+      aiHint.innerHTML = "Error: due date cannot be in the past.";
+      setTimeout(() => aiHint.innerHTML = "Intelligent parsing: date & priority", 3000);
+      return;
+    }
+    const newTask = { id: Date.now(), title: raw, priority: finalPriority, dueDate: finalDue, completed: false, createdAt: Date.now() };
+    tasks.push(newTask);
+    persist();
+    taskTitleInput.value = "";
+    dueDateInput.value = "";
+    prioritySelect.value = "Medium";
+    if (currentStatus === "completed") setStatus("all");
+    else renderTasks();
+    if (parsed.priority || parsed.dueDate) {
+      aiHint.innerHTML = `Detected: ${parsed.priority ? `priority ${parsed.priority} ` : ''}${parsed.dueDate ? `due ${parsed.dueDate}` : ''}`;
+      setTimeout(() => aiHint.innerHTML = "Intelligent parsing: date & priority", 3000);
+    }
+  }
+
+  function toggleComplete(id, checked) {
+    const t = tasks.find(t => t.id === id);
+    if (t) { t.completed = checked; persist(); renderTasks(); }
+  }
+  function deleteTask(id) {
+    const t = tasks.find(t => t.id === id);
+    if (!t) return;
+    deletedBackup = { ...t };
+    tasks = tasks.filter(t => t.id !== id);
+    if (editingId === id) editingId = null;
+    persist();
+    renderTasks();
+    undoToast.style.display = "flex";
+    if (undoTimeout) clearTimeout(undoTimeout);
+    undoTimeout = setTimeout(() => { undoToast.style.display = "none"; deletedBackup = null; }, 5000);
+  }
+  function undoDelete() {
+    if (deletedBackup) { tasks.push(deletedBackup); persist(); renderTasks(); undoToast.style.display = "none"; deletedBackup = null; if (undoTimeout) clearTimeout(undoTimeout); }
+  }
+  function clearCompleted() {
+    tasks = tasks.filter(t => !t.completed);
+    if (editingId !== null) editingId = null;
+    persist();
+    renderTasks();
+  }
+  function setStatus(s) { currentStatus = s; statusBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.status === s)); renderTasks(); }
+  function setPriorityFilter(p) { currentPriorityFilter = p; priorityBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.priority === p)); renderTasks(); }
+  function changeSort() { currentSort = sortSelect.value; renderTasks(); }
+
+  function handleClick(e) {
+    const t = e.target;
+    if (t.classList.contains("task-check")) toggleComplete(parseInt(t.dataset.id), t.checked);
+    else if (t.classList.contains("edit")) editingId = parseInt(t.dataset.id), renderTasks();
+    else if (t.classList.contains("delete")) deleteTask(parseInt(t.dataset.id));
+    else if (t.classList.contains("task-title")) editingId = parseInt(t.dataset.id), renderTasks();
+  }
+
+  function onKeydown(e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
+      e.preventDefault();
+      if (deletedBackup) undoDelete();
+    }
+  }
+
+  function init() {
+    loadTasks();
+    renderTasks();
+    addBtn.onclick = addTask;
+    clearBtn.onclick = clearCompleted;
+    sortSelect.onchange = changeSort;
+    statusBtns.forEach(btn => btn.onclick = () => setStatus(btn.dataset.status));
+    priorityBtns.forEach(btn => btn.onclick = () => setPriorityFilter(btn.dataset.priority));
+    taskListEl.onclick = handleClick;
+    undoAction.onclick = undoDelete;
+    taskTitleInput.onkeypress = e => { if (e.key === "Enter") addTask(); };
+    document.addEventListener('keydown', onKeydown);
+    dueDateInput.min = getTodayStr();
+  }
+  init();
+</script>
+</body>
+</html>
